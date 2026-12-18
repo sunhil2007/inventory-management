@@ -754,8 +754,34 @@ export default {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  /* The dashboard always shows exactly 5 KPIs, so use 5 columns instead of
+     auto-fit, which left a lone card on a second row at common widths. */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1rem;
+}
+
+/* Narrower screens: a 6-column grid lets 3 cards share the first row and the
+   remaining 2 split the second row evenly (span 3 each). */
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .kpi-grid > .kpi-card {
+    grid-column: span 2;
+  }
+  .kpi-grid > .kpi-card:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kpi-grid > .kpi-card,
+  .kpi-grid > .kpi-card:nth-child(n + 4) {
+    grid-column: auto;
+  }
 }
 
 .kpi-card {
@@ -812,9 +838,17 @@ export default {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  /* minmax(0, 1fr) lets columns shrink below their content width; plain 1fr
+     would keep the chart min-content and overflow the page on small screens */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   margin-bottom: 1.5rem;
+}
+
+@media (max-width: 1100px) {
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .chart-card.full-width {
@@ -823,6 +857,22 @@ export default {
 
 .chart-content {
   padding: 1rem;
+  /* Lets the @container rules below react to the card's own width, which
+     differs from the viewport width (sidebar, one vs two column layout) */
+  container-type: inline-size;
+}
+
+@container (max-width: 520px) {
+  /* Card too narrow for donut + metrics side by side: stack them.
+     The .chart-content prefix is needed: @container adds no specificity and
+     the base rules for these classes are declared later in this file. */
+  .chart-content .order-health-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart-content .h-bar-label {
+    width: 96px;
+    min-width: 96px;
+  }
 }
 
 .donut-chart {
@@ -989,6 +1039,8 @@ export default {
   align-items: center;
   justify-content: flex-end;
   padding-right: 0.75rem;
+  /* Keeps the value label readable on the smallest bars instead of clipping it */
+  min-width: 4.5rem;
   transition: width 0.6s ease;
 }
 
