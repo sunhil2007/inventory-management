@@ -7,6 +7,23 @@
       :brand="{ name: t('nav.companyName'), subtitle: t('nav.subtitle') }"
     >
       <template #footer>
+        <button
+          type="button"
+          class="theme-toggle"
+          :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
+          :aria-pressed="isDark"
+          @click="toggleTheme"
+        >
+          <!-- Icon shows the theme you would switch to: sun in dark, moon in light -->
+          <svg v-if="isDark" class="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg v-else class="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+          <span class="theme-label">{{ isDark ? 'Light theme' : 'Dark theme' }}</span>
+        </button>
         <LanguageSwitcher />
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
@@ -43,6 +60,7 @@ import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
+import { useTheme } from './composables/useTheme'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
@@ -63,6 +81,8 @@ export default {
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { theme, toggleTheme } = useTheme()
+    const isDark = computed(() => theme.value === 'dark')
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -170,6 +190,8 @@ export default {
 
     return {
       t,
+      isDark,
+      toggleTheme,
       collapsed,
       isSmallScreen,
       navItems,
@@ -193,16 +215,32 @@ export default {
   --color-text: #0f172a;
   --color-text-muted: #64748b;
   --color-hover: #f1f5f9;
+  --color-surface-alt: #f8fafc; /* table headers, subtle panels */
+  --color-border-strong: #cbd5e1; /* hovered borders */
+  --color-overlay: rgba(15, 23, 42, 0.5); /* modal backdrops */
 
   /* Brand / interactive */
   --color-primary: #2563eb;
   --color-primary-soft: #eff6ff;
+  --color-focus-ring: #2563eb;
 
   /* Status */
   --color-success: #16a34a;
   --color-warning: #ca8a04;
   --color-danger: #dc2626;
   --color-info: #2563eb;
+
+  /* Status soft backgrounds + readable text on them (badges, alerts) */
+  --color-success-soft: #d1fae5;
+  --color-success-text: #065f46;
+  --color-warning-soft: #fed7aa;
+  --color-warning-text: #92400e;
+  --color-danger-soft: #fecaca;
+  --color-danger-text: #991b1b;
+  --color-info-soft: #dbeafe;
+  --color-info-text: #1e40af;
+  --color-neutral-soft: #e0e7ff;
+  --color-neutral-text: #3730a3;
 
   /* Spacing: 4px base. Page padding 6, card padding 5, section gap 6, grid gap 4. */
   --space-1: 0.25rem;
@@ -232,6 +270,46 @@ export default {
   --sidebar-w-collapsed: 64px;
   --toolbar-h: 56px;
   --content-max: 1600px;
+
+  /* Native controls and scrollbars follow the theme */
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-hover: #273449;
+  --color-surface-alt: #172033;
+  --color-border-strong: #475569;
+  --color-overlay: rgba(2, 6, 23, 0.7);
+
+  --color-primary: #60a5fa;
+  --color-primary-soft: rgba(96, 165, 250, 0.16);
+  --color-focus-ring: #93c5fd;
+
+  --color-success: #4ade80;
+  --color-warning: #facc15;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+
+  --color-success-soft: rgba(74, 222, 128, 0.16);
+  --color-success-text: #86efac;
+  --color-warning-soft: rgba(250, 204, 21, 0.16);
+  --color-warning-text: #fde047;
+  --color-danger-soft: rgba(248, 113, 113, 0.16);
+  --color-danger-text: #fca5a5;
+  --color-info-soft: rgba(96, 165, 250, 0.16);
+  --color-info-text: #93c5fd;
+  --color-neutral-soft: rgba(129, 140, 248, 0.18);
+  --color-neutral-text: #c7d2fe;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
 }
 
 * {
@@ -243,7 +321,7 @@ export default {
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   background: var(--color-bg);
-  color: #1e293b;
+  color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -311,13 +389,51 @@ body {
   right: auto;
 }
 
+/* Theme toggle mirrors the language/profile button look (those live in child
+   components, so its styles are defined here) */
+.app .sidebar-footer .theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.app .sidebar-footer .theme-toggle:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.app .sidebar-footer .theme-toggle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.app .sidebar-footer .theme-icon {
+  flex-shrink: 0;
+}
+
+.app .sidebar-footer .theme-label {
+  flex: 1;
+  text-align: left;
+}
+
 /* Collapsed rail: show icons/avatar only */
+.app.sidebar-collapsed .sidebar-footer .theme-label,
 .app.sidebar-collapsed .sidebar-footer .language-label,
 .app.sidebar-collapsed .sidebar-footer .profile-name,
 .app.sidebar-collapsed .sidebar-footer .chevron {
   display: none;
 }
 
+.app.sidebar-collapsed .sidebar-footer .theme-toggle,
 .app.sidebar-collapsed .sidebar-footer .language-button,
 .app.sidebar-collapsed .sidebar-footer .profile-button {
   justify-content: center;
@@ -363,7 +479,7 @@ body {
 }
 
 .stat-card:hover {
-  border-color: #cbd5e1;
+  border-color: var(--color-border-strong);
   box-shadow: var(--shadow-md);
 }
 
@@ -387,8 +503,8 @@ body {
   letter-spacing: -0.025em;
 }
 
-.stat-card.warning .stat-value { color: #ea580c; }
-.stat-card.success .stat-value { color: #059669; }
+.stat-card.warning .stat-value { color: var(--color-warning); }
+.stat-card.success .stat-value { color: var(--color-success); }
 .stat-card.danger .stat-value { color: var(--color-danger); }
 .stat-card.info .stat-value { color: var(--color-primary); }
 
@@ -418,16 +534,16 @@ table {
 }
 
 thead {
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--color-surface-alt);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 th {
   text-align: left;
   padding: 0.5rem 0.75rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--color-text-muted);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -435,8 +551,8 @@ th {
 
 td {
   padding: 0.5rem 0.75rem;
-  border-top: 1px solid #f1f5f9;
-  color: #334155;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
   font-size: 0.875rem;
 }
 
@@ -445,7 +561,7 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f8fafc;
+  background: var(--color-hover);
 }
 
 .badge {
@@ -459,66 +575,66 @@ tbody tr:hover {
 }
 
 .badge.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .badge.warning {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 
 .badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .badge.info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
 }
 
 .badge.increasing {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
 }
 
 .badge.decreasing {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .badge.stable {
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--color-neutral-soft);
+  color: var(--color-neutral-text);
 }
 
 .badge.high {
-  background: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
 }
 
 .badge.medium {
-  background: #fed7aa;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
 }
 
 .badge.low {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-soft);
+  color: var(--color-info-text);
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-size: 0.938rem;
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger-text);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;

@@ -206,24 +206,24 @@ onMounted(loadForecasts)
 
 .budget-label {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .budget-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .slider {
   width: 100%;
-  accent-color: #3b82f6;
+  accent-color: var(--color-primary);
 }
 
 .budget-hint {
   margin-top: 0.5rem;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .num {
@@ -233,12 +233,12 @@ onMounted(loadForecasts)
 .empty {
   padding: 2rem;
   text-align: center;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .place-btn {
   padding: 0.5rem 1rem;
-  background: #0f172a;
+  background: var(--color-primary);
   color: white;
   border: none;
   border-radius: 6px;
@@ -247,11 +247,13 @@ onMounted(loadForecasts)
 }
 
 .place-btn:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--color-primary);
+  /* No darker-primary token exists; brightness keeps the hover cue in both themes */
+  filter: brightness(0.9);
 }
 
 .place-btn:disabled {
-  background: #cbd5e1;
+  background: var(--color-border-strong);
   cursor: not-allowed;
 }
 
@@ -264,14 +266,14 @@ onMounted(loadForecasts)
 }
 
 .notice.success {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-  color: #166534;
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .notice.danger {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+  color: var(--color-danger-text);
 }
 </style>

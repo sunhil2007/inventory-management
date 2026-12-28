@@ -158,7 +158,7 @@ export default {
 }
 
 .filter-select:hover {
-  border-color: #94a3b8;
+  border-color: var(--color-border-strong);
 }
 
 .filter-select:focus-visible {
